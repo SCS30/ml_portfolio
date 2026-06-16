@@ -6,11 +6,6 @@ Biodegradation dataset** (Mansouri et al., 2013). The task is binary
 classification: predicting whether a chemical compound is readily 
 biodegradable (RB) or not (NRB) from 41 molecular descriptors.
 
-This project reproduces and extends a published benchmark, achieving 
-**86.3% accuracy and AUC 0.91** on a held-out test set — closely matching 
-the results reported in the original paper using a single interpretable 
-model rather than a consensus ensemble.
-
 ---
 
 ## Dataset
@@ -18,7 +13,7 @@ model rather than a consensus ensemble.
 - **Size**: 1,055 compounds × 41 molecular descriptors
 - **Task**: Binary classification — ready biodegradable (RB) vs not (NRB)
 - **Class balance**: 66% NRB, 34% RB (moderately imbalanced)
-- **Reference**: Mansouri et al. (2013), *J. Chem. Inf. Model.*, 53(4), 911–922
+- **Reference**: Mansouri et al. (2013), *J. Chem. Inf. Model.*, 53, 867–878
 
 ---
 
@@ -50,8 +45,7 @@ model rather than a consensus ensemble.
 | Random Forest | 0.848 | 0.908 | — | — |
 | XGBoost (tuned) | 0.841 | 0.903 | — | — |
 
-**Best model**: Logistic Regression with balanced class weights  
-**Published benchmark**: ~85% accuracy, AUC ~0.92 (Mansouri et al., 2013) ✅
+**Best model**: Logistic Regression with balanced class weights
 
 ---
 
@@ -60,9 +54,9 @@ model rather than a consensus ensemble.
 **1. Simpler models can win**  
 Logistic regression outperformed Random Forest and XGBoost even after 
 hyperparameter tuning. This suggests the relationship between molecular 
-descriptors and biodegradability is approximately linear — a finding 
-consistent with Mansouri et al. (2013), who noted that interpretable 
-models competed well with more complex approaches on this dataset.
+descriptors and biodegradability is approximately linear — consistent with 
+the observation in Mansouri et al. (2013) that interpretable models 
+competed well with more complex approaches on this dataset.
 
 **2. Class imbalance matters**  
 With 66% NRB vs 34% RB, raw accuracy is a misleading metric. Using 
@@ -71,9 +65,9 @@ catching significantly more biodegradable compounds — which is the
 practically important outcome in a screening context.
 
 **3. SHAP identifies key descriptors**  
-SHAP analysis revealed that a small number of descriptors (V36, V39, V27, V1) 
-drive the majority of predictions, consistent with a low-dimensional 
-decision boundary.
+SHAP analysis revealed that a small number of descriptors (V36, V39, 
+V27, V1) drive the majority of predictions, consistent with a 
+low-dimensional decision boundary.
 
 **4. Learning curve diagnosis**  
 The learning curve showed mild high variance — a gap between training 
@@ -84,21 +78,31 @@ would benefit from a larger dataset.
 
 ## Comparison with Published Results
 
-This analysis reproduces and extends the benchmark established by 
-Mansouri et al. (2013), who reported ~85% accuracy and AUC ~0.92 
-using a consensus QSAR approach on the same dataset.
+Mansouri et al. (2013) report classification performance using **error rate 
+(ER)**, **sensitivity (Sn)** and **specificity (Sp)** — not accuracy in the 
+sklearn sense. Their best individual model (SVM) achieved ER=0.14 on a 
+held-out test set of 218 molecules, equivalent to a non-error rate (NER) of 
+0.86. Their consensus model (consensus 1, combining kNN, PLSDA, and SVM) 
+achieved ER=0.13.
 
-Our best model (Logistic Regression with balanced class weights) 
-achieved 86.3% accuracy and AUC 0.91 on the held-out test set, 
-closely matching the published benchmark despite using a single 
-model rather than a consensus ensemble. This suggests that for 
-this dataset, a well-tuned linear classifier captures most of the 
-predictive signal available in the molecular descriptors.
+Direct numerical comparison with our results is complicated by several 
+methodological differences:
 
-Notably, more complex models (Random Forest, XGBoost) did not 
-outperform logistic regression, consistent with the observation 
-in Mansouri et al. that simpler, interpretable models perform 
-competitively on this problem.
+- **Descriptors**: Mansouri et al. computed 781 DRAGON molecular descriptors 
+  and used genetic algorithms to select 12–23 per model. We used the 41 
+  pre-selected descriptors provided with the UCI dataset.
+- **Training set size**: Their calibration set contained 837 molecules 
+  (80/20 split); ours used 633 (60/20/20 split).
+- **Evaluation metrics**: They report NER (average of Sn and Sp), which 
+  weights both classes equally regardless of prevalence. We report standard 
+  sklearn accuracy and AUC.
+
+Within these constraints, our balanced logistic regression (86.3% accuracy, 
+AUC 0.91) is broadly comparable in classification performance to their 
+published individual models, while using far fewer descriptors and a simpler 
+modelling approach. This suggests that the 41 pre-selected UCI descriptors 
+capture most of the predictive signal available in the full 781-descriptor 
+space for this task.
 
 ---
 
@@ -121,4 +125,4 @@ pip install numpy pandas matplotlib seaborn scikit-learn xgboost shap imbalanced
 Mansouri, K., Ringsted, T., Ballabio, D., Todeschini, R., & Consonni, V. 
 (2013). Quantitative Structure–Activity Relationship Models for Ready 
 Biodegradability of Chemicals. *Journal of Chemical Information and 
-Modeling*, 53(4), 911–922. https://doi.org/10.1021/ci400124c
+Modeling*, 53, 867–878. https://doi.org/10.1021/ci4000213
